@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { LogOut, MenuIcon, PhoneIcon, UserRound } from "lucide-react";
 
 import {
@@ -20,7 +20,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { contact, visibleNavItems } from "@/config/site";
-import { signOut } from "@/lib/auth-client";
 import { getInitials } from "@/lib/initials";
 import { cn } from "@/lib/utils";
 import type { HeaderUser } from "@/types/user";
@@ -35,14 +34,7 @@ type MobileNavProps = {
 
 const MobileNav = ({ user }: MobileNavProps) => {
   const pathname = usePathname();
-  const router = useRouter();
   const navItems = visibleNavItems(Boolean(user));
-
-  const handleSignOut = async () => {
-    await signOut();
-    router.push("/");
-    router.refresh();
-  };
 
   return (
     <Sheet>
@@ -130,7 +122,6 @@ const MobileNav = ({ user }: MobileNavProps) => {
                 render={
                   <button
                     type="button"
-                    onClick={handleSignOut}
                     className="flex min-h-11 items-center gap-2.5 rounded-sm px-2 text-left text-base font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   />
                 }

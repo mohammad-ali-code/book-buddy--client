@@ -17,7 +17,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { signOut } from "@/lib/auth-client";
 import { getInitials } from "@/lib/initials";
 import type { HeaderUser } from "@/types/user";
 
@@ -27,12 +26,6 @@ type UserMenuProps = {
 
 const UserMenu = ({ user }: UserMenuProps) => {
   const router = useRouter();
-
-  const handleSignOut = async () => {
-    await signOut();
-    router.push("/");
-    router.refresh();
-  };
 
   return (
     <DropdownMenu>
@@ -64,7 +57,7 @@ const UserMenu = ({ user }: UserMenuProps) => {
             <UserRound aria-hidden />
             My Profile
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleSignOut}>
+          <DropdownMenuItem>
             <LogOut aria-hidden />
             Logout
           </DropdownMenuItem>
