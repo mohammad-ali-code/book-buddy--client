@@ -144,3 +144,57 @@
     @apply font-sans;
   }
 }
+
+/* Hero slider controls */
+.hero-swiper .swiper-button-prev,
+.hero-swiper .swiper-button-next {
+  z-index: 20;
+  display: none;
+  width: 3rem;
+  height: 3rem;
+  margin-top: 0;
+  border-radius: 9999px;
+  background-color: rgb(0 0 0 / 35%);
+  backdrop-filter: blur(4px);
+  transition: background-color 150ms ease;
+}
+
+.hero-swiper .swiper-button-prev::after,
+.hero-swiper .swiper-button-next::after {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hero-swiper .swiper-button-prev:hover,
+.hero-swiper .swiper-button-next:hover {
+  background-color: var(--brand);
+}
+
+.hero-swiper .swiper-button-prev:focus-visible,
+.hero-swiper .swiper-button-next:focus-visible {
+  outline: 2px solid var(--brand-foreground);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .hero-swiper .swiper-button-prev,
+  .hero-swiper .swiper-button-next {
+    display: flex;
+  }
+}
+
+.hero-swiper .swiper-pagination {
+  z-index: 20;
+}
+
+.hero-swiper .swiper-pagination-bullet {
+  border-radius: 9999px;
+  transition:
+    width 150ms ease,
+    opacity 150ms ease;
+}
+
+.hero-swiper .swiper-pagination-bullet-active {
+  width: 1.75rem;
+  opacity: 1;
+}

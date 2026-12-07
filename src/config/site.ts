@@ -26,6 +26,12 @@ export type SocialLink = {
   icon: IconType;
 };
 
+export const footer = {
+  line: "A small online library for readers who share their shelves.",
+  /** Static so the footer can be prerendered. Bump this each January. */
+  copyrightYear: 2026,
+} as const;
+
 export const contact = {
   email: {
     label: "hello@booknook.com",
