@@ -102,7 +102,7 @@ const CategoriesSection = () => {
           id="categories-track"
           aria-label="Top categories"
           tabIndex={0}
-          className="mt-13.25 flex snap-x snap-mandatory gap-8.5 overflow-x-auto overscroll-x-contain focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-13.25 flex snap-x snap-mandatory gap-8.5 overflow-x-auto overscroll-x-contain focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none scrollbar-none [&::-webkit-scrollbar]:hidden"
         >
           {categories.map((category) => (
             <li

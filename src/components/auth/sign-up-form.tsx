@@ -1,4 +1,15 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
+
+import {
+  formatPasswordRequirements,
+  isPasswordValid,
+  validatePassword,
+} from "@/lib/validation/password";
+import { cn } from "@/lib/utils";
 
 const fieldClassName =
   "h-12.5 w-full rounded-[7px] border border-hairline bg-field px-4 text-base text-brand transition-colors placeholder:text-field-placeholder focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 focus-visible:outline-none";
@@ -6,6 +17,28 @@ const fieldClassName =
 const labelClassName = "text-sm font-semibold text-brand";
 
 const SignUpForm = () => {
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [interacted, setInteracted] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  const ruleResults = validatePassword(password);
+  const passwordIsValid = isPasswordValid(ruleResults);
+  const showPasswordErrors = interacted || submitted;
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitted(true);
+
+    if (!passwordIsValid) {
+      passwordRef.current?.focus();
+      return;
+    }
+
+    // BetterAuth sign-up goes here once the form is wired.
+  };
+
   return (
     <div>
       <h1 className="text-[32px] leading-11 font-bold text-brand">
@@ -16,7 +49,7 @@ const SignUpForm = () => {
         readers.
       </p>
 
-      <form className="mt-8 flex flex-col gap-5">
+      <form className="mt-8 flex flex-col gap-5" onSubmit={handleSubmit}>
         <div className="flex flex-col gap-2">
           <label htmlFor="name" className={labelClassName}>
             Full name
@@ -66,20 +99,67 @@ const SignUpForm = () => {
           <label htmlFor="password" className={labelClassName}>
             Password
           </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="Create a password"
-            aria-describedby="password-hint"
-            className={fieldClassName}
-          />
+          <div className="relative">
+            <input
+              ref={passwordRef}
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="Create a password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              onBlur={() => setInteracted(true)}
+              aria-invalid={showPasswordErrors && !passwordIsValid}
+              aria-describedby={
+                showPasswordErrors && !passwordIsValid
+                  ? "password-hint password-error"
+                  : "password-hint"
+              }
+              className={cn(
+                fieldClassName,
+                "pr-12",
+                showPasswordErrors &&
+                  !passwordIsValid &&
+                  "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/15",
+              )}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              onMouseDown={(event) => event.preventDefault()}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-controls="password"
+              className="absolute top-1/2 right-0.5 flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-brand/60 transition-colors hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+            >
+              {showPassword ? (
+                <EyeOff className="size-4.5" aria-hidden />
+              ) : (
+                <Eye className="size-4.5" aria-hidden />
+              )}
+            </button>
+          </div>
           <ul id="password-hint" className="text-xs leading-6 text-brand/60">
-            <li>At least 6 characters</li>
-            <li>One uppercase letter</li>
-            <li>One lowercase letter</li>
+            {ruleResults.map((rule) => (
+              <li
+                key={rule.id}
+                className={cn(
+                  showPasswordErrors && !rule.passed && "text-destructive",
+                )}
+              >
+                {rule.label}
+              </li>
+            ))}
           </ul>
+          {showPasswordErrors && !passwordIsValid ? (
+            <p
+              id="password-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {formatPasswordRequirements(ruleResults)}
+            </p>
+          ) : null}
         </div>
 
         <button

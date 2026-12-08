@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, BookOpen } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: { absolute: "BookNook | Page not found" },
+  description: "The page you are looking for does not exist on BookNook.",
+};
 
 const NotFound = () => {
   return (

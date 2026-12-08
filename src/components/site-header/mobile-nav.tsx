@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, MenuIcon, PhoneIcon, UserRound } from "lucide-react";
@@ -34,10 +35,11 @@ type MobileNavProps = {
 
 const MobileNav = ({ user }: MobileNavProps) => {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
   const navItems = visibleNavItems(Boolean(user));
 
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
           <Button
@@ -65,22 +67,19 @@ const MobileNav = ({ user }: MobileNavProps) => {
 
                 return (
                   <li key={item.href}>
-                    <SheetClose
-                      render={
-                        <Link
-                          href={item.href}
-                          aria-current={active ? "page" : undefined}
-                          className={cn(
-                            "flex min-h-11 items-center rounded-sm px-2 text-base transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                            active
-                              ? "font-extrabold text-brand-accent"
-                              : "font-medium text-foreground",
-                          )}
-                        />
-                      }
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-11 items-center rounded-sm px-2 text-base transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                        active
+                          ? "font-extrabold text-brand-accent"
+                          : "font-medium text-foreground",
+                      )}
                     >
                       {item.label}
-                    </SheetClose>
+                    </Link>
                   </li>
                 );
               })}
@@ -106,17 +105,14 @@ const MobileNav = ({ user }: MobileNavProps) => {
                 </div>
               </div>
 
-              <SheetClose
-                render={
-                  <Link
-                    href="/profile"
-                    className="flex min-h-11 items-center gap-2.5 rounded-sm px-2 text-base font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  />
-                }
+              <Link
+                href="/profile"
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 items-center gap-2.5 rounded-sm px-2 text-base font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <UserRound className="size-4" aria-hidden />
                 My Profile
-              </SheetClose>
+              </Link>
 
               <SheetClose
                 render={

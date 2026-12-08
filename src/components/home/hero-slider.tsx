@@ -77,6 +77,7 @@ const HeroSlider = () => {
               fill
               sizes="100vw"
               preload={index === 0}
+              loading={index === 0 ? undefined : "eager"}
               className="object-cover object-center"
             />
 
