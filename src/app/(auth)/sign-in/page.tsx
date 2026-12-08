@@ -4,12 +4,12 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/sign-in-form";
 
 export const metadata: Metadata = {
-  title: { absolute: "BookNook | Log in" },
+  title: { absolute: "BookNook | Sign in" },
   description:
-    "Log in to BookNook to borrow books, track your shelf and keep up with your reading.",
+    "Sign in to BookNook to borrow books, track your shelf and keep up with your reading.",
 };
 
-const LoginPage = () => (
+const SignInPage = () => (
   <main className="flex-1">
     <AuthShell>
       <SignInForm />
@@ -17,4 +17,4 @@ const LoginPage = () => (
   </main>
 );
 
-export default LoginPage;
+export default SignInPage;

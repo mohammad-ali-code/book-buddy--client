@@ -25,7 +25,7 @@ const SignInForm = () => {
         Welcome back
       </h1>
       <p className="mt-2 text-base leading-8 text-brand/70">
-        Log in to borrow books, track your shelf and keep up with your reading.
+        Sign in to borrow books, track your shelf and keep up with your reading.
       </p>
 
       <form
@@ -89,7 +89,7 @@ const SignInForm = () => {
           type="submit"
           className="inline-flex h-12.5 w-full items-center justify-center rounded-[7px] bg-brand-accent px-6 text-sm font-semibold tracking-widest text-brand-foreground uppercase transition-colors hover:bg-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none"
         >
-          Log in
+          Sign in
         </button>
       </form>
 

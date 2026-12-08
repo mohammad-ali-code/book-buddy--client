@@ -123,7 +123,7 @@ const MobileNav = ({ user }: MobileNavProps) => {
                 }
               >
                 <LogOut className="size-4" aria-hidden />
-                Logout
+                Sign out
               </SheetClose>
             </div>
           ) : (

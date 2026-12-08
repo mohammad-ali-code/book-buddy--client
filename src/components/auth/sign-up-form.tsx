@@ -212,10 +212,10 @@ const SignUpForm = () => {
       <p className="mt-6 text-center text-sm text-brand/70">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href="/sign-in"
           className="font-semibold text-brand-accent underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
         >
-          Log in
+          Sign in
         </Link>
       </p>
     </div>

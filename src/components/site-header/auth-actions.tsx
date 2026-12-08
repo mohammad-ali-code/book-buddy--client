@@ -22,10 +22,10 @@ const AuthActions = ({ user, className }: AuthActionsProps) => {
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
       <Link
-        href="/login"
+        href="/sign-in"
         className="inline-flex h-9.5 items-center rounded-[7px] border border-brand px-4 text-[13px] font-semibold tracking-[0.12em] text-brand uppercase transition-colors hover:bg-brand hover:text-brand-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        Login
+        Sign in
       </Link>
       <Link
         href="/sign-up"

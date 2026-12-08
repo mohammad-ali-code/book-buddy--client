@@ -12,7 +12,7 @@ BookNook is a small online library where readers share the books they own. Brows
 - **Add your own books** — upload a cover to imgbb, choose a category, and add a short description.
 - **Borrow and return** — borrow a book from its details page and return it from your borrows table.
 - **Personal dashboard** — see only the books you added, edit them, or delete them behind a confirmation modal.
-- **Secure accounts** — register, log in with email or Google, and keep private pages behind a session check.
+- **Secure accounts** — sign up and sign in with email or Google, and keep private pages behind a session check.
 
 ## Tech stack
 

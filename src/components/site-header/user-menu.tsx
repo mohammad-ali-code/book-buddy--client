@@ -59,7 +59,7 @@ const UserMenu = ({ user }: UserMenuProps) => {
           </DropdownMenuItem>
           <DropdownMenuItem>
             <LogOut aria-hidden />
-            Logout
+            Sign out
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
