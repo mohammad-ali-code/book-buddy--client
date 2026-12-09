@@ -2,41 +2,132 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
+import { signUp } from "@/lib/better-auth/auth-client";
 import {
   formatPasswordRequirements,
   isPasswordValid,
   validatePassword,
 } from "@/lib/validation/password";
+import {
+  validateSignUp,
+  type SignUpField,
+  type SignUpFieldErrors,
+} from "@/lib/validation/sign-up";
 import { cn } from "@/lib/utils";
 
 const fieldClassName =
   "h-12.5 w-full rounded-[7px] border border-hairline bg-field px-4 text-base text-brand transition-colors placeholder:text-field-placeholder focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 focus-visible:outline-none";
 
+const invalidFieldClassName =
+  "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/15";
+
 const labelClassName = "text-sm font-semibold text-brand";
 
+const errorClassName = "text-xs font-medium text-destructive";
+
 const SignUpForm = () => {
+  const router = useRouter();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [interacted, setInteracted] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<SignUpFieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const imageRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
   const ruleResults = validatePassword(password);
   const passwordIsValid = isPasswordValid(ruleResults);
   const showPasswordErrors = interacted || submitted;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitted(true);
+  const clearError = (field: SignUpField) => {
+    setErrors((previous) => {
+      if (!previous[field]) {
+        return previous;
+      }
 
-    if (!passwordIsValid) {
-      passwordRef.current?.focus();
+      const next = { ...previous };
+      delete next[field];
+      return next;
+    });
+    setFormError(null);
+  };
+
+  const focusFirstInvalid = (fieldErrors: SignUpFieldErrors) => {
+    if (fieldErrors.name) {
+      nameRef.current?.focus();
       return;
     }
 
-    // BetterAuth sign-up goes here once the form is wired.
+    if (fieldErrors.email) {
+      emailRef.current?.focus();
+      return;
+    }
+
+    if (fieldErrors.image) {
+      imageRef.current?.focus();
+      return;
+    }
+
+    if (!passwordIsValid) {
+      passwordRef.current?.focus();
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    setSubmitted(true);
+
+    const values = Object.fromEntries(
+      new FormData(event.currentTarget),
+    ) as Partial<Record<SignUpField | "password", string>>;
+
+    const trimmed = {
+      name: (values.name ?? "").trim(),
+      email: (values.email ?? "").trim(),
+      image: (values.image ?? "").trim(),
+    };
+
+    const fieldErrors = validateSignUp(trimmed);
+    setErrors(fieldErrors);
+    setFormError(null);
+
+    if (Object.keys(fieldErrors).length > 0 || !passwordIsValid) {
+      focusFirstInvalid(fieldErrors);
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const { error } = await signUp.email({
+      name: trimmed.name,
+      email: trimmed.email,
+      password: values.password ?? "",
+      image: trimmed.image,
+    });
+
+    if (error) {
+      setIsSubmitting(false);
+      setFormError(
+        error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
+          ? "An account with this email already exists. Try signing in."
+          : error.message || "Could not create your account. Please try again.",
+      );
+      return;
+    }
+
+    router.replace("/");
   };
 
   return (
@@ -49,19 +140,35 @@ const SignUpForm = () => {
         readers.
       </p>
 
-      <form className="mt-8 flex flex-col gap-5" onSubmit={handleSubmit}>
+      <form
+        className="mt-8 flex flex-col gap-5"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div className="flex flex-col gap-2">
           <label htmlFor="name" className={labelClassName}>
             Full name
           </label>
           <input
+            ref={nameRef}
             id="name"
             name="name"
             type="text"
             autoComplete="name"
             placeholder="Jane Doe"
-            className={fieldClassName}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "name-error" : undefined}
+            onChange={() => clearError("name")}
+            className={cn(
+              fieldClassName,
+              errors.name && invalidFieldClassName,
+            )}
           />
+          {errors.name ? (
+            <p id="name-error" role="alert" className={errorClassName}>
+              {errors.name}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -69,13 +176,25 @@ const SignUpForm = () => {
             Email
           </label>
           <input
+            ref={emailRef}
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             placeholder="jane@example.com"
-            className={fieldClassName}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            onChange={() => clearError("email")}
+            className={cn(
+              fieldClassName,
+              errors.email && invalidFieldClassName,
+            )}
           />
+          {errors.email ? (
+            <p id="email-error" role="alert" className={errorClassName}>
+              {errors.email}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -83,16 +202,30 @@ const SignUpForm = () => {
             Photo URL
           </label>
           <input
+            ref={imageRef}
             id="image"
             name="image"
             type="url"
             autoComplete="url"
             placeholder="https://example.com/photo.jpg"
-            className={fieldClassName}
+            aria-invalid={Boolean(errors.image)}
+            aria-describedby={
+              errors.image ? "image-hint image-error" : "image-hint"
+            }
+            onChange={() => clearError("image")}
+            className={cn(
+              fieldClassName,
+              errors.image && invalidFieldClassName,
+            )}
           />
-          <p className="text-xs text-brand/60">
+          <p id="image-hint" className="text-xs text-brand/60">
             A link to your profile photo.
           </p>
+          {errors.image ? (
+            <p id="image-error" role="alert" className={errorClassName}>
+              {errors.image}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -119,9 +252,7 @@ const SignUpForm = () => {
               className={cn(
                 fieldClassName,
                 "pr-12",
-                showPasswordErrors &&
-                  !passwordIsValid &&
-                  "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/15",
+                showPasswordErrors && !passwordIsValid && invalidFieldClassName,
               )}
             />
             <button
@@ -152,21 +283,31 @@ const SignUpForm = () => {
             ))}
           </ul>
           {showPasswordErrors && !passwordIsValid ? (
-            <p
-              id="password-error"
-              role="alert"
-              className="text-xs font-medium text-destructive"
-            >
+            <p id="password-error" role="alert" className={errorClassName}>
               {formatPasswordRequirements(ruleResults)}
             </p>
           ) : null}
         </div>
 
+        {formError ? (
+          <p role="alert" className={errorClassName}>
+            {formError}
+          </p>
+        ) : null}
+
         <button
           type="submit"
-          className="inline-flex h-12.5 w-full items-center justify-center rounded-[7px] bg-brand-accent px-6 text-sm font-semibold tracking-widest text-brand-foreground uppercase transition-colors hover:bg-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none"
+          disabled={isSubmitting}
+          className="inline-flex h-12.5 w-full items-center justify-center gap-2 rounded-[7px] bg-brand-accent px-6 text-sm font-semibold tracking-widest text-brand-foreground uppercase transition-colors hover:bg-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Sign up
+          {isSubmitting ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+              Creating account…
+            </>
+          ) : (
+            "Sign up"
+          )}
         </button>
       </form>
 
