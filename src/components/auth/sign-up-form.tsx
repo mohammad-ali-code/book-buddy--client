@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 import { signUp } from "@/lib/better-auth/auth-client";
+import { toast } from "sonner";
 import {
   formatPasswordRequirements,
   isPasswordValid,
@@ -127,6 +128,7 @@ const SignUpForm = () => {
       return;
     }
 
+    toast.success(`Successfully signed up, ${trimmed.name}!`);
     router.replace("/");
   };
 

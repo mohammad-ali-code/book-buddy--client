@@ -3,6 +3,7 @@ import { Geist_Mono, Inter } from "next/font/google";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Toaster } from "@/components/ui/sonner";
 import { site } from "@/config/site";
 
 import "./globals.css";
@@ -35,6 +36,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => {
         <SiteHeader />
         {children}
         <SiteFooter />
+        <Toaster position="top-right" />
       </body>
     </html>
   );
