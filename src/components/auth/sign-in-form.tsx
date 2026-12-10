@@ -1,22 +1,102 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
+import { signIn } from "@/lib/better-auth/auth-client";
+import { toast } from "sonner";
+import {
+  validateSignIn,
+  type SignInField,
+  type SignInFieldErrors,
+} from "@/lib/validation/sign-in";
 import { cn } from "@/lib/utils";
 
 const fieldClassName =
   "h-12.5 w-full rounded-[7px] border border-hairline bg-field px-4 text-base text-brand transition-colors placeholder:text-field-placeholder focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 focus-visible:outline-none";
 
+const invalidFieldClassName =
+  "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/15";
+
 const labelClassName = "text-sm font-semibold text-brand";
 
-const SignInForm = () => {
-  const [showPassword, setShowPassword] = useState(false);
+const errorClassName = "text-xs font-medium text-destructive";
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+const SignInForm = () => {
+  const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<SignInFieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  const clearError = (field: SignInField) => {
+    setErrors((previous) => {
+      if (!previous[field]) {
+        return previous;
+      }
+
+      const next = { ...previous };
+      delete next[field];
+      return next;
+    });
+    setFormError(null);
+  };
+
+  const focusFirstInvalid = (fieldErrors: SignInFieldErrors) => {
+    if (fieldErrors.email) {
+      emailRef.current?.focus();
+      return;
+    }
+
+    if (fieldErrors.password) {
+      passwordRef.current?.focus();
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // BetterAuth sign-in goes here once the form is wired.
+
+    if (isSubmitting) {
+      return;
+    }
+
+    const values = Object.fromEntries(
+      new FormData(event.currentTarget),
+    ) as Partial<Record<SignInField, string>>;
+
+    const email = (values.email ?? "").trim();
+    const password = values.password ?? "";
+
+    const fieldErrors = validateSignIn({ email, password });
+    setErrors(fieldErrors);
+    setFormError(null);
+
+    if (Object.keys(fieldErrors).length > 0) {
+      focusFirstInvalid(fieldErrors);
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const { data, error } = await signIn.email({ email, password });
+
+    if (error) {
+      setIsSubmitting(false);
+      setFormError(
+        error.code === "INVALID_EMAIL_OR_PASSWORD"
+          ? "Invalid email or password. Check your details and try again."
+          : error.message || "Could not sign in. Please try again.",
+      );
+      return;
+    }
+
+    const name = data?.user?.name;
+    toast.success(name ? `Welcome back, ${name}!` : "Welcome back!");
+    router.replace("/");
   };
 
   return (
@@ -38,13 +118,25 @@ const SignInForm = () => {
             Email
           </label>
           <input
+            ref={emailRef}
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             placeholder="jane@example.com"
-            className={fieldClassName}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            onChange={() => clearError("email")}
+            className={cn(
+              fieldClassName,
+              errors.email && invalidFieldClassName,
+            )}
           />
+          {errors.email ? (
+            <p id="email-error" role="alert" className={errorClassName}>
+              {errors.email}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -61,12 +153,22 @@ const SignInForm = () => {
           </div>
           <div className="relative">
             <input
+              ref={passwordRef}
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               placeholder="Enter your password"
-              className={cn(fieldClassName, "pr-12")}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password ? "password-error" : undefined
+              }
+              onChange={() => clearError("password")}
+              className={cn(
+                fieldClassName,
+                "pr-12",
+                errors.password && invalidFieldClassName,
+              )}
             />
             <button
               type="button"
@@ -83,13 +185,32 @@ const SignInForm = () => {
               )}
             </button>
           </div>
+          {errors.password ? (
+            <p id="password-error" role="alert" className={errorClassName}>
+              {errors.password}
+            </p>
+          ) : null}
         </div>
+
+        {formError ? (
+          <p role="alert" className={errorClassName}>
+            {formError}
+          </p>
+        ) : null}
 
         <button
           type="submit"
-          className="inline-flex h-12.5 w-full items-center justify-center rounded-[7px] bg-brand-accent px-6 text-sm font-semibold tracking-widest text-brand-foreground uppercase transition-colors hover:bg-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none"
+          disabled={isSubmitting}
+          className="inline-flex h-12.5 w-full items-center justify-center gap-2 rounded-[7px] bg-brand-accent px-6 text-sm font-semibold tracking-widest text-brand-foreground uppercase transition-colors hover:bg-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Sign in
+          {isSubmitting ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+              Signing in…
+            </>
+          ) : (
+            "Sign in"
+          )}
         </button>
       </form>
 
