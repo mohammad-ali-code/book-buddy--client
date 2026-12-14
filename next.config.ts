@@ -2,10 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "i.ibb.co" },
-      { protocol: "https", hostname: "i.postimg.cc" },
-    ],
+    maximumResponseBody: 10_000_000,
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
   experimental: {
     agentFeedback: true,

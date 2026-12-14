@@ -4,11 +4,6 @@ import { useRouter } from "next/navigation";
 import { LogOut, UserRound } from "lucide-react";
 
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -17,8 +12,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { getInitials } from "@/lib/initials";
+import { authClient } from "@/lib/better-auth/auth-client";
 import type { HeaderUser } from "@/types/user";
+
+import { UserAvatar } from "./user-avatar";
 
 type UserMenuProps = {
   user: HeaderUser;
@@ -27,6 +24,12 @@ type UserMenuProps = {
 const UserMenu = ({ user }: UserMenuProps) => {
   const router = useRouter();
 
+  const handleLogout = async () => {
+    await authClient.signOut();
+    router.replace("/");
+    router.refresh();
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -34,12 +37,11 @@ const UserMenu = ({ user }: UserMenuProps) => {
         aria-label={`Open account menu for ${user.name}`}
         className="flex size-9.5 items-center justify-center rounded-full ring-offset-background transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none xl:size-10.5"
       >
-        <Avatar className="size-full">
-          {user.image ? <AvatarImage src={user.image} alt="" /> : null}
-          <AvatarFallback className="text-xs">
-            {getInitials(user.name)}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar
+          user={user}
+          sizes="42px"
+          className="size-full ring-1 ring-hairline"
+        />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-60">
@@ -57,7 +59,7 @@ const UserMenu = ({ user }: UserMenuProps) => {
             <UserRound aria-hidden />
             My Profile
           </DropdownMenuItem>
-          <DropdownMenuItem>
+          <DropdownMenuItem onClick={handleLogout}>
             <LogOut aria-hidden />
             Sign out
           </DropdownMenuItem>

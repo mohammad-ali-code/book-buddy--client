@@ -2,14 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LogOut, MenuIcon, PhoneIcon, UserRound } from "lucide-react";
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -21,22 +16,31 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { contact, visibleNavItems } from "@/config/site";
-import { getInitials } from "@/lib/initials";
+import { authClient } from "@/lib/better-auth/auth-client";
 import { cn } from "@/lib/utils";
 import type { HeaderUser } from "@/types/user";
 
 import { AuthActions } from "./auth-actions";
 import { isActiveHref } from "./is-active";
 import { SocialLinks } from "./social-links";
+import { UserAvatar } from "./user-avatar";
 
 type MobileNavProps = {
   user: HeaderUser | null;
 };
 
 const MobileNav = ({ user }: MobileNavProps) => {
+  const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const navItems = visibleNavItems(Boolean(user));
+
+  const handleLogout = async () => {
+    setOpen(false);
+    await authClient.signOut();
+    router.replace("/");
+    router.refresh();
+  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -91,10 +95,11 @@ const MobileNav = ({ user }: MobileNavProps) => {
           {user ? (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <Avatar>
-                  {user.image ? <AvatarImage src={user.image} alt="" /> : null}
-                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                  user={user}
+                  sizes="36px"
+                  className="ring-1 ring-hairline"
+                />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-foreground">
                     {user.name}
@@ -118,6 +123,7 @@ const MobileNav = ({ user }: MobileNavProps) => {
                 render={
                   <button
                     type="button"
+                    onClick={handleLogout}
                     className="flex min-h-11 items-center gap-2.5 rounded-sm px-2 text-left text-base font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   />
                 }
